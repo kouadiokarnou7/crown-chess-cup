@@ -4,10 +4,21 @@ import { RoyalLoadingProvider } from "@/components/ui/RoyalLoader";
 import { TournamentProvider } from "@/components/TournamentContext";
 import "./globals.css";
 
+function resolveSiteUrl(): string {
+  if (process.env.NEXT_PUBLIC_SITE_URL) {
+    return process.env.NEXT_PUBLIC_SITE_URL;
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  }
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}`;
+  }
+  return "http://localhost:3000";
+}
+
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
-  ),
+  metadataBase: new URL(resolveSiteUrl()),
   title: "CROWN CHESS CUP — Édition 01 • Prestige et Domination",
   description:
     "Site officiel de la CROWN CHESS CUP (Édition 01) : tournoi d'échecs dédié aux débutants. 30 places maximum, Système Suisse en 5 rondes (10 min sur Chess.com), participation 1 500 FCFA, Top 3 récompensé.",
