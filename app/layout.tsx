@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
 import { RoyalLoadingProvider } from "@/components/ui/RoyalLoader";
 import { TournamentProvider } from "@/components/TournamentContext";
@@ -42,7 +42,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: ReactNode;
+}>) {
   return (
     <html lang="fr" className="dark h-full scroll-smooth antialiased">
       <head>

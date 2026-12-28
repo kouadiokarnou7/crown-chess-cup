@@ -38,7 +38,7 @@ npm run check
 ```
 
 Cette commande enchaîne dans l'ordre :
-1. `tsc --noEmit` (zéro erreur TypeScript)
+1. `next typegen && tsc --noEmit` (génération des types de routes Next.js 16 + zéro erreur TypeScript même sur un clone neuf)
 2. `eslint` (zéro erreur de qualité React 19 / Next.js 16)
 3. `next build` (compilation complète de production Turbopack avec `cacheComponents: true`)
 
