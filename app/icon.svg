@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360" role="img" aria-label="Crown Chess Cup">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF0B4"/>
+      <stop offset=".22" stop-color="#EAC15D"/>
+      <stop offset=".52" stop-color="#A96F16"/>
+      <stop offset=".76" stop-color="#F6D77D"/>
+      <stop offset="1" stop-color="#9B6415"/>
+    </linearGradient>
+    <linearGradient id="black" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#29251E"/>
+      <stop offset="1" stop-color="#080808"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <g transform="translate(6 8)">
+    <!-- outer shield -->
+    <path d="M174 18 L300 65 L291 205 Q279 282 174 326 Q69 282 57 205 L48 65 Z" fill="url(#black)" stroke="url(#gold)" stroke-width="8"/>
+    <path d="M174 31 L287 73 L278 201 Q267 267 174 307 Q81 267 70 201 L61 73 Z" fill="none" stroke="#76501D" stroke-width="2"/>
+    <!-- chessboard inset -->
+    <path d="M91 111 H257 V215 Q246 263 174 291 Q102 263 91 215 Z" fill="#171512" stroke="#A7792A" stroke-width="2"/>
+    <g opacity=".32" fill="#B68A3D">
+      <path d="M91 111h41v41H91z M173 111h42v41h-42z M132 152h41v42h-41z M215 152h42v42h-42z M91 194h41v21H91z M173 194h42v41h-42z"/>
+    </g>
+    <!-- side knights -->
+    <g fill="#090909" stroke="url(#gold)" stroke-width="3" stroke-linejoin="round">
+      <path d="M76 215 Q63 193 75 174 L91 157 L90 139 Q108 146 116 164 Q130 174 126 195 L137 214 L137 232 H75Z"/>
+      <path d="M272 215 Q285 193 273 174 L257 157 L258 139 Q240 146 232 164 Q218 174 222 195 L211 214 L211 232 H273Z"/>
+    </g>
+    <g fill="none" stroke="#D6A94E" stroke-width="2">
+      <path d="M87 164l13 8-3 12M261 164l-13 8 3 12"/>
+    </g>
+    <!-- king body -->
+    <g filter="url(#glow)">
+      <path d="M149 102 Q174 88 199 102 L192 130 Q190 143 205 154 L214 181 Q218 198 205 211 H143 Q130 198 134 181 L143 154 Q158 143 156 130Z" fill="url(#gold)" stroke="#FFE5A0" stroke-width="2"/>
+      <path d="M138 183 Q174 169 210 183 L217 204 Q174 220 131 204Z" fill="url(#gold)" stroke="#FFE5A0" stroke-width="2"/>
+      <path d="M145 217 H203 L213 238 H135Z" fill="url(#gold)" stroke="#FFE5A0" stroke-width="2"/>
+      <!-- crown -->
+      <path d="M126 91 L135 49 L155 70 L174 29 L193 70 L213 49 L222 91 Q174 110 126 91Z" fill="url(#gold)" stroke="#FFE6A0" stroke-width="3"/>
+      <path d="M132 91 Q174 105 216 91 L212 103 Q174 118 136 103Z" fill="#9C671A" stroke="#F8D77C" stroke-width="2"/>
+      <g fill="#FFF0B4">
+        <circle cx="135" cy="48" r="5"/>
+        <circle cx="174" cy="28" r="6"/>
+        <circle cx="213" cy="48" r="5"/>
+      </g>
+    </g>
+    <!-- laurels -->
+    <g fill="none" stroke="url(#gold)" stroke-width="4" stroke-linecap="round">
+      <path d="M45 264 Q15 210 28 145 M303 264 Q333 210 320 145"/>
+    </g>
+    <g fill="url(#gold)">
+      <path d="M32 230 Q5 224 7 198 Q30 201 32 230Z M27 197 Q3 185 12 163 Q34 173 27 197Z M28 162 Q13 143 29 125 Q45 145 28 162Z M43 252 Q17 256 12 235 Q35 229 43 252Z"/>
+      <path d="M316 230 Q343 224 341 198 Q318 201 316 230Z M321 197 Q345 185 336 163 Q314 173 321 197Z M320 162 Q335 143 319 125 Q303 145 320 162Z M305 252 Q331 256 336 235 Q313 229 305 252Z"/>
+    </g>
+  </g>
+</svg>
