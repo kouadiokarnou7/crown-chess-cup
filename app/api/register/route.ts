@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import type { SkillLevel } from "@/lib/tournament-config";
+import {
+  isValidChessUsernameFormat,
+  verifyChessComAccount,
+} from "@/lib/chess-com";
 import { registerPlayer, toPublicPlayer } from "@/lib/tournament-store";
 
 interface RegisterPayload {
@@ -37,7 +41,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!/^[a-zA-Z0-9_-]{3,25}$/.test(chessComUsername)) {
+    if (!isValidChessUsernameFormat(chessComUsername)) {
       return NextResponse.json(
         {
           error:
@@ -57,11 +61,33 @@ export async function POST(request: Request) {
       );
     }
 
+    // Vérification serveur systématique auprès de l'API officielle Chess.com
+    const check = await verifyChessComAccount(chessComUsername);
+    if (check.verifiedOnline && check.exists === false) {
+      return NextResponse.json(
+        {
+          error:
+            check.error ||
+            `Le compte Chess.com « ${chessComUsername} » est introuvable.`,
+        },
+        { status: 422 }
+      );
+    }
+
+    const canonicalUsername =
+      check.exists === true ? check.username : chessComUsername;
+    const resolvedAvatar =
+      check.exists === true ? check.avatar : body.chessComAvatar || null;
+    const resolvedRating =
+      check.exists === true
+        ? check.rapidRating
+        : Number(body.chessComRating) || 0;
+
     const result = await registerPlayer({
       fullName,
-      chessComUsername,
-      chessComAvatar: body.chessComAvatar || null,
-      chessComRating: Number(body.chessComRating) || 0,
+      chessComUsername: canonicalUsername,
+      chessComAvatar: resolvedAvatar,
+      chessComRating: resolvedRating,
       whatsapp,
       email,
       skillLevel,
@@ -74,15 +100,17 @@ export async function POST(request: Request) {
         ticket: toPublicPlayer(result.player),
         totalCount: result.totalCount,
         backend: result.backend,
+        chessVerifiedOnline: check.verifiedOnline,
       },
       { status: 201 }
     );
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Inscription impossible.";
-    const status = message.includes("complet") || message.includes("déjà inscrit")
-      ? 409
-      : 400;
+    const status =
+      message.includes("complet") || message.includes("déjà inscrit")
+        ? 409
+        : 400;
     return NextResponse.json({ error: message }, { status });
   }
 }

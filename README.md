@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CROWN CHESS CUP — Édition 01 (*Prestige et Domination*)
 
-## Getting Started
+Plateforme officielle immersive du tournoi d'échecs **CROWN CHESS CUP** dédié aux débutants :
+- **30 participants maximum** • Participation **1 500 FCFA**
+- **Chess.com** • Cadence **10 minutes** (`10+0`)
+- **Système Suisse en 5 rondes** (zéro élimination, départage Buchholz)
+- **Podium Top 3 récompensé**
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Fonctionnalités principales
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Arène 3D WebGL temps réel en arrière-plan** (`components/three/RoyalChessScene.tsx`) : échiquier en marbre obsidienne & or, Roi couronné 24K, parallaxe souris et préréglages caméra.
+- **Barre & écrans de chargement royaux** (`components/ui/RoyalLoader.tsx`) avec le blason SVG officiel (`app/icon.svg`) à chaque navigation et action réseau.
+- **Vérification automatique Chess.com** (`lib/chess-com.ts`) : contrôle client + serveur de l'existence réelle du pseudo, récupération de l'avatar et de l'Elo Rapide, et blocage automatique des comptes fermés pour infraction Fair-Play.
+- **Architecture Multi-Pages épurée** :
+  - `/` — Accueil 3D plein écran & Podium élancé couronné
+  - `/inscription` — Inscription Express & Ticket Royal (`#01` à `#30`)
+  - `/tournoi` — Classement Suisse, 5 Rondes (avec lien de défi Chess.com en 1 clic) & recherche *Mon Pass*
+  - `/reglement` — Format Suisse & 5 articles officiels en accordéon
+  - `/admin` — Direction du tournoi (validation des paiements `1 500 FCFA` & générateur automatique des 5 rondes Suisses)
+- **Stockage Supabase + Fallback Local** (`lib/tournament-store.ts`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Documentation complète (`doc/`)
 
-## Learn More
+Toute la documentation technique et le guide organisateur se trouvent dans le dossier [**`doc/`**](./doc/README.md) :
 
-To learn more about Next.js, take a look at the following resources:
+- [01 — Architecture Technique & Interface 3D](./doc/01-architecture-technique.md)
+- [02 — Base de Données Supabase & Déploiement Vercel](./doc/02-base-de-donnees-supabase.md)
+- [03 — Intégration Chess.com & Capacités Antigravity](./doc/03-integration-chess-com.md)
+- [04 — Guide de l'Organisateur (Jour J)](./doc/04-guide-organisateur.md)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Démarrage rapide en local
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Copier `.env.example` vers `.env` et renseigner vos clés Supabase ainsi que `ADMIN_PASSCODE`.
+2. Lancer le serveur de développement :
+   ```bash
+   npm run dev
+   ```
+3. Ouvrir `http://localhost:3000` (site public) et `http://localhost:3000/admin` (direction du tournoi).

@@ -288,6 +288,15 @@ export function RegistrationSection() {
                     setChessComUsername(e.target.value);
                     setVerifyData(null);
                   }}
+                  onBlur={() => {
+                    if (
+                      chessComUsername.trim().length >= 3 &&
+                      !verifyData &&
+                      !verifying
+                    ) {
+                      void handleVerifyChessCom();
+                    }
+                  }}
                   placeholder="Votre pseudo exact sur Chess.com"
                   className="flex-1 rounded-xl border border-white/15 bg-black/60 px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#d4af37] focus:outline-none"
                 />

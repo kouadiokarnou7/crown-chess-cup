@@ -444,14 +444,30 @@ export function StandingsAndRounds() {
                         </div>
                       </div>
 
-                      <div className="rounded-xl border border-[#d4af37]/30 bg-black/60 px-3 py-2 text-center shrink-0 min-w-[70px]">
-                        <div className="font-mono text-sm font-bold text-[#f7df8b] tabular-nums">
-                          {match.result === "pending"
-                            ? "VS"
-                            : match.result === "1/2-1/2"
-                              ? "½ - ½"
-                              : match.result}
+                      <div className="flex flex-col items-end gap-2 shrink-0">
+                        <div className="rounded-xl border border-[#d4af37]/30 bg-black/60 px-3 py-1.5 text-center min-w-[70px]">
+                          <div className="font-mono text-sm font-bold text-[#f7df8b] tabular-nums">
+                            {match.result === "pending"
+                              ? "VS"
+                              : match.result === "1/2-1/2"
+                                ? "½ - ½"
+                                : match.result}
+                          </div>
                         </div>
+
+                        {black && match.result === "pending" && (
+                          <a
+                            href={`https://www.chess.com/play/online/new?opponent=${encodeURIComponent(
+                              black.chessComUsername
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-full border border-[#d4af37]/35 bg-[#d4af37]/12 px-2.5 py-1 text-[11px] font-semibold text-[#f7df8b] hover:bg-[#d4af37]/25 transition-colors"
+                          >
+                            <span>Défier 10 min</span>
+                            <ExternalLinkIcon className="size-3" />
+                          </a>
+                        )}
                       </div>
                     </div>
                   );
