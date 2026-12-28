@@ -1,0 +1,97 @@
+name: CI — Qualité, Compilation & Smoke Test
+
+on:
+  push:
+    branches:
+      - main
+      - second
+  pull_request:
+    branches:
+      - main
+      - second
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-build:
+    name: Typecheck, Lint, Build Next.js 16 & Smoke Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_SITE_URL: "http://localhost:3099"
+
+    steps:
+      - name: Checkout du code source
+        uses: actions/checkout@v4
+
+      - name: Configuration de Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Cache de compilation Next.js (.next/cache)
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}-${{ hashFiles('app/**', 'components/**', 'lib/**') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}-
+            nextjs-${{ runner.os }}-
+
+      - name: Installation propre des dépendances
+        run: npm ci
+
+      - name: Vérification du typage TypeScript (tsc --noEmit)
+        run: npm run typecheck
+
+      - name: Vérification de la qualité du code (ESLint)
+        run: npm run lint
+
+      - name: Compilation de production Next.js 16 (Turbopack)
+        run: npm run build
+
+      - name: Smoke Test des pages & APIs sur le build de production
+        run: |
+          nohup npm run start -- -p 3099 > /tmp/next-server.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+
+          echo "Attente du démarrage du serveur Next.js..."
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:3099/api/health > /dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+
+          for route in "/" "/inscription" "/tournoi" "/reglement" "/admin" "/icon.svg" "/api/health" "/api/tournament"; do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:3099${route}")
+            echo "GET ${route} -> HTTP ${STATUS}"
+            if [ "${STATUS}" != "200" ]; then
+              echo "::error::Échec du smoke test sur ${route} (HTTP ${STATUS})"
+              cat /tmp/next-server.log
+              exit 1
+            fi
+          done
+
+      - name: Résumé de validation CI
+        run: |
+          {
+            echo "## CROWN CHESS CUP — Validation CI Réussie"
+            echo ""
+            echo "| Étape | Statut |"
+            echo "|---|---|"
+            echo "| TypeScript (\`npm run typecheck\`) | OK |"
+            echo "| ESLint (\`npm run lint\`) | OK |"
+            echo "| Build Production Next.js 16 (\`npm run build\`) | OK |"
+            echo "| Smoke Test Multi-Pages & APIs (\`/\`, \`/inscription\`, \`/tournoi\`, \`/reglement\`, \`/admin\`, \`/api/health\`, \`/api/tournament\`) | HTTP 200 |"
+          } >> "$GITHUB_STEP_SUMMARY"

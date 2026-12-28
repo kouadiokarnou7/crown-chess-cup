@@ -29,3 +29,5 @@ Bienvenue dans la documentation technique et opérationnelle de la **CROWN CHESS
    Vérification automatique des pseudos Chess.com (avatar, Elo Rapide, anti-triche Fair-Play), limites de l'API publique Chess.com (lecture seule) et méthodes concrètes pour créer et lancer le tournoi sur Chess.com.
 4. [**04 — Guide de l'Organisateur (Jour J)**](./04-guide-organisateur.md)
    Procédure complète depuis l'ouverture des 30 places et la validation Mobile Money (`1 500 FCFA`) jusqu'au pilotage des 5 rondes Suisses sur `/admin`.
+5. [**05 — Pipeline CI/CD, Compilation & Guide « Prêt à Déployer »**](./05-ci-cd-et-deploiement.md)
+   Workflows GitHub Actions (`ci.yml` + `cd-deploy.yml`), configuration `vercel.json`, endpoint `/api/health`, secrets GitHub et checklist finale de mise en production.

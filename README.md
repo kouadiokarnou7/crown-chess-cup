@@ -31,14 +31,19 @@ Toute la documentation technique et le guide organisateur se trouvent dans le do
 - [02 — Base de Données Supabase & Déploiement Vercel](./doc/02-base-de-donnees-supabase.md)
 - [03 — Intégration Chess.com & Capacités Antigravity](./doc/03-integration-chess-com.md)
 - [04 — Guide de l'Organisateur (Jour J)](./doc/04-guide-organisateur.md)
+- [05 — Pipeline CI/CD, Compilation & Guide « Prêt à Déployer »](./doc/05-ci-cd-et-deploiement.md)
 
 ---
 
-## Démarrage rapide en local
+## Démarrage rapide & Commandes CI/CD
 
 1. Copier `.env.example` vers `.env` et renseigner vos clés Supabase ainsi que `ADMIN_PASSCODE`.
 2. Lancer le serveur de développement :
    ```bash
    npm run dev
    ```
-3. Ouvrir `http://localhost:3000` (site public) et `http://localhost:3000/admin` (direction du tournoi).
+3. Vérifier l'ensemble du projet avant un push / déploiement (TypeScript + ESLint + Build Next.js 16) :
+   ```bash
+   npm run check
+   ```
+4. Ouvrir `http://localhost:3000` (site public), `http://localhost:3000/admin` (direction du tournoi) et `http://localhost:3000/api/health` (statut du service).

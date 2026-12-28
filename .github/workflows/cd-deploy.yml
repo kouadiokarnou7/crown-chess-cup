@@ -1,0 +1,128 @@
+name: CD — Migrations Supabase & Déploiement Vercel
+
+on:
+  push:
+    branches:
+      - main
+      - second
+  workflow_dispatch:
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  supabase-migrations:
+    name: Synchronisation SQL Supabase (Production)
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID || 'islgvxlilwbwswvenwfw' }}
+
+    steps:
+      - name: Checkout du code source
+        uses: actions/checkout@v4
+
+      - name: Vérification des secrets Supabase
+        id: check_supabase
+        run: |
+          if [ -z "${SUPABASE_ACCESS_TOKEN}" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Migrations Supabase ignorées (Secret optionnel non configuré)"
+              echo "Ajoutez \`SUPABASE_ACCESS_TOKEN\` (et \`SUPABASE_DB_PASSWORD\` si demandé) dans **GitHub Settings > Secrets and variables > Actions** pour pousser automatiquement \`supabase/migrations/*.sql\` à chaque merge sur \`main\`."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Installation du CLI Supabase
+        if: steps.check_supabase.outputs.configured == 'true'
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Liaison au projet Supabase & Application des migrations
+        if: steps.check_supabase.outputs.configured == 'true'
+        run: |
+          if [ -n "${SUPABASE_DB_PASSWORD}" ]; then
+            supabase link --project-ref "${SUPABASE_PROJECT_ID}" --password "${SUPABASE_DB_PASSWORD}"
+          else
+            supabase link --project-ref "${SUPABASE_PROJECT_ID}"
+          fi
+          supabase db push --linked --yes
+
+  vercel-deploy:
+    name: Déploiement Vercel (${{ github.ref == 'refs/heads/main' && 'Production' || 'Preview' }})
+    needs: [supabase-migrations]
+    if: always() && (needs.supabase-migrations.result == 'success' || needs.supabase-migrations.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+    steps:
+      - name: Checkout du code source
+        uses: actions/checkout@v4
+
+      - name: Vérification du mode de déploiement Vercel
+        id: check_vercel
+        run: |
+          if [ -z "${VERCEL_TOKEN}" ] || [ -z "${VERCEL_ORG_ID}" ] || [ -z "${VERCEL_PROJECT_ID}" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Déploiement géré par l'intégration GitHub native de Vercel"
+              echo "Les secrets \`VERCEL_TOKEN\`, \`VERCEL_ORG_ID\` et \`VERCEL_PROJECT_ID\` ne sont pas renseignés dans GitHub Actions."
+              echo "- Si votre dépôt est connecté directement sur **vercel.com**, Vercel déploie déjà automatiquement chaque push !"
+              echo "- Pour piloter le déploiement depuis ce workflow GitHub Actions, consultez \`doc/05-ci-cd-et-deploiement.md\`."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Configuration de Node.js 22 LTS
+        if: steps.check_vercel.outputs.configured == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Installation du CLI Vercel
+        if: steps.check_vercel.outputs.configured == 'true'
+        run: npm install --global vercel@latest
+
+      - name: Récupération de l'environnement Vercel
+        if: steps.check_vercel.outputs.configured == 'true'
+        run: |
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            vercel pull --yes --environment=production --token="${VERCEL_TOKEN}"
+          else
+            vercel pull --yes --environment=preview --token="${VERCEL_TOKEN}"
+          fi
+
+      - name: Build de l'artefact Vercel
+        if: steps.check_vercel.outputs.configured == 'true'
+        run: |
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            vercel build --prod --token="${VERCEL_TOKEN}"
+          else
+            vercel build --token="${VERCEL_TOKEN}"
+          fi
+
+      - name: Publication sur Vercel
+        if: steps.check_vercel.outputs.configured == 'true'
+        run: |
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            DEPLOY_URL=$(vercel deploy --prebuilt --prod --token="${VERCEL_TOKEN}")
+          else
+            DEPLOY_URL=$(vercel deploy --prebuilt --token="${VERCEL_TOKEN}")
+          fi
+          echo "### Déploiement Vercel terminé : ${DEPLOY_URL}" >> "$GITHUB_STEP_SUMMARY"
